@@ -145,6 +145,58 @@ section[id]{scroll-margin-top:90px}
 .lead,.item p,.work p,footer{color:#e4e4e4}
 .skip{position:absolute;left:-999px}
 .skip:focus{left:10px;top:10px;z-index:40;background:#fff;color:#000;padding:.6rem 1rem}
+
+/* Enhanced cinematic VFX + responsive performance */
+:root{color-scheme:dark}
+.fx{contain:strict}
+.fx:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;
+ background:linear-gradient(115deg,transparent 0 42%,rgba(255,255,255,.12) 49%,transparent 56%),
+ radial-gradient(ellipse at 50% 0,rgba(255,255,255,.12),transparent 55%);
+ background-size:220% 100%,100% 100%;animation:fxSweep 12s linear infinite}
+@keyframes fxSweep{to{background-position:-220% 0,0 0}}
+.stage{overflow:hidden}
+.stage:before{z-index:3}
+.stage:after{z-index:2;mix-blend-mode:screen}
+.stage .hud{z-index:4}
+.stage:focus-within{outline:2px solid rgba(255,255,255,.45);outline-offset:4px}
+.item,.work a{will-change:transform}
+.btn{will-change:transform}
+main section>.wrap{overflow:hidden}
+main section>.wrap:after{content:"";position:absolute;left:-35%;top:-60%;width:30%;height:220%;
+ pointer-events:none;transform:rotate(24deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);
+ animation:panelSweep 10s ease-in-out infinite}
+@keyframes panelSweep{0%,55%{left:-40%;opacity:0}65%{opacity:1}100%{left:120%;opacity:0}}
+@media(max-width:700px){
+  nav{gap:.7rem;padding:.75rem 1rem}
+  nav div{gap:.7rem;flex-wrap:wrap;font-size:.85rem}
+  section{padding:2.5rem 0}
+  .stage{height:clamp(190px,55vw,320px);margin:1rem 0 1.5rem}
+  .hud{left:18px;right:18px;top:18px;font-size:.72rem}
+  .fx i{filter:blur(30px);opacity:.35}
+  .item,.work a,.person,nav,main section>.wrap{backdrop-filter:blur(10px) saturate(125%);-webkit-backdrop-filter:blur(10px) saturate(125%)}
+  .glow{display:none}
+}
+@media(max-width:420px){
+  nav{align-items:flex-start}
+  nav div{width:100%;justify-content:space-between}
+  .frame{gap:1rem}
+  .btn{padding:.7rem 1.1rem}
+}
+@media(hover:none){
+  .item,.work a{transform:none!important}
+  .glow{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .fx:after,main section>.wrap:after{animation:none}
+}
+
+
+.low-power .fx i{animation-duration:30s;opacity:.22}
+.low-power .fx s{display:none}
+.low-power .stage:after{animation-duration:5s}
+.low-power .item::after,.low-power .work a::after,.low-power nav::after{animation-duration:10s}
+.page-hidden *, .page-hidden *:before, .page-hidden *:after{animation-play-state:paused!important}
+
 </style>
 </head>
 <body>
@@ -202,7 +254,7 @@ section[id]{scroll-margin-top:90px}
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 let m={x:-999,y:-999};addEventListener('pointermove',e=>m={x:e.clientX,y:e.clientY});addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')m={x:-999,y:-999}});
 const size=()=>{c.width=innerWidth;c.height=innerHeight};size();addEventListener('resize',size);
-const d=Array.from({length:130},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.4,v:Math.random()*.0008+.0002}));
+const particleCount=innerWidth<600?34:(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4?55:85);const d=Array.from({length:particleCount},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.4,v:Math.random()*.0008+.0002}));
 (function draw(){x.clearRect(0,0,c.width,c.height);x.fillStyle='#fcfcfc';x.shadowColor='#fcfcfc';x.shadowBlur=10;
 for(const p of d){const dx=p.x*c.width-m.x,dy=p.y*c.height-m.y,q=Math.hypot(dx,dy);if(q<140&&q>0){p.x+=dx/q*.004;p.y+=dy/q*.004;x.strokeStyle='rgba(252,252,252,.35)';x.beginPath();x.moveTo(m.x,m.y);x.lineTo(p.x*c.width,p.y*c.height);x.stroke()}p.y-=p.v;if(p.y<0){p.y=1;p.x=Math.random()}x.beginPath();x.arc(p.x*c.width,p.y*c.height,p.r,0,7);x.fill()}
 requestAnimationFrame(draw)})()})();
@@ -222,7 +274,7 @@ const words=W<600?['JOSHJOHN','VFX']:['JOSHJOHNVFX'];let f=100;x.font='800 100px
 f=Math.min(H/(words.length+1),W*.82/x.measureText(words[0]).width*100);
 x.font=`800 ${f}px Unbounded,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffffff';
 words.forEach((w,i)=>x.fillText(w,W/2,H/2+(i-(words.length-1)/2)*f*1.1));
-const d=x.getImageData(0,0,W,H).data,g=W<600?3:4;pts=[];
+const d=x.getImageData(0,0,W,H).data,g=W<600?6:(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4?5:4);pts=[];
 for(let j=0;j<H;j+=g)for(let i=0;i<W;i+=g)if(d[(j*W+i)*4+3]>128)pts.push({tx:i,ty:j,x:calm?i:Math.random()*W,y:calm?j:Math.random()*H,vx:0,vy:0,col:i<W/2?'#fcfcfc':'#d5d5d5',s:g-1.5})}
 function draw(t){x.clearRect(0,0,W,H);for(const p of pts){const dx=p.x-m.x,dy=p.y-m.y,q=Math.hypot(dx,dy);
 if(q<70&&q>0){p.vx+=dx/q*3;p.vy+=dy/q*3}p.vx=(p.vx+(p.tx-p.x)*.02)*.86;p.vy=(p.vy+(p.ty-p.y)*.02)*.86;p.x+=p.vx;p.y+=p.vy;x.fillStyle=p.col;x.fillRect(p.x,p.y,p.s,p.s)}
@@ -248,7 +300,7 @@ const lines=[''];for(const w of text.split(' ')){const t=(lines.at(-1)+' '+w).tr
 H=c.height=Math.ceil(lines.length*f*1.25);x.font=`800 ${f}px Unbounded,sans-serif`;x.textBaseline='middle';x.fillStyle='#ffffff';
 lines.forEach((l,i)=>x.fillText(l,0,(i+.5)*f*1.25));
 const d=x.getImageData(0,0,W,H).data;pts=[];
-for(let j=0;j<H;j+=2)for(let i=0;i<W;i+=2)if(d[(j*W+i)*4+3]>128)pts.push({tx:i,ty:j,x:Math.random()*W,y:Math.random()*H,vx:0,vy:0})}
+const step=(W<600||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4))?4:3;for(let j=0;j<H;j+=step)for(let i=0;i<W;i+=step)if(d[(j*W+i)*4+3]>128)pts.push({tx:i,ty:j,x:Math.random()*W,y:Math.random()*H,vx:0,vy:0})}
 function draw(){x.clearRect(0,0,W,H);x.fillStyle='#fcfcfc';for(const p of pts){const dx=p.x-m.x,dy=p.y-m.y,q=Math.hypot(dx,dy);
 if(q<45&&q>0){p.vx+=dx/q*2;p.vy+=dy/q*2}p.vx=(p.vx+(p.tx-p.x)*.02)*.86;p.vy=(p.vy+(p.ty-p.y)*.02)*.86;p.x+=p.vx;p.y+=p.vy;x.fillRect(p.x,p.y,1.6,1.6)}
 if(on)raf=requestAnimationFrame(draw)}
@@ -264,5 +316,18 @@ let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;
 const t=document.querySelector('.top');t.onclick=()=>scrollTo({top:0,behavior:'smooth'});
 addEventListener('scroll',()=>t.classList.toggle('on',scrollY>400),{passive:true})})();
 </script>
+
+<script>
+(()=> {
+  const lowPower = matchMedia('(max-width:700px)').matches ||
+    (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+    (navigator.connection && navigator.connection.saveData);
+  if(lowPower) document.documentElement.classList.add('low-power');
+  document.addEventListener('visibilitychange',()=>{
+    document.documentElement.classList.toggle('page-hidden',document.hidden);
+  });
+})();
+</script>
+
 </body>
 </html>
